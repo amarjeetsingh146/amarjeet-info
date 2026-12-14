@@ -1,0 +1,26 @@
+Evaluation asks whether a model helps with a defined task under realistic conditions. Retrieval-augmented generation (RAG) adds external documents to the model's context so an answer can draw on a maintained source of information.
+
+## Evaluate the task, not the reputation
+
+Start with representative prompts and a clear rubric. Measure correctness, completeness, citation quality, refusal behavior, and consistency where they matter. Include ordinary requests, ambiguous cases, adversarial inputs, and examples that should not be answered.
+
+Automated metrics are useful for repeatable checks, but a single score can hide important failures. Model-based graders can help scale review, yet they also make mistakes and may prefer fluent answers over correct ones. Calibrate them against human-reviewed examples.
+
+## A retrieval workflow
+
+1. Split source documents into chunks that preserve useful context and metadata.
+2. Index the chunks with lexical search, vector search, or a combination.
+3. Retrieve a small set of relevant passages for each question.
+4. Give the passages to the model and ask it to ground claims in that evidence.
+5. Record the retrieved sources so the result can be inspected.
+
+RAG can improve access to current or private information, but it does not ensure that retrieval finds the right passage or that the model uses it correctly. Test retrieval and answer generation separately. Include questions whose answer is absent so you can measure unsupported responses.
+
+## Try it
+
+Create a small document collection and write questions with known supporting passages. Track whether retrieval finds the passage, whether the response uses it, and whether the cited passage actually supports the claim.
+
+## Further reading
+
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+- [A Comprehensive Overview of Large Language Models](https://arxiv.org/abs/2307.06435)

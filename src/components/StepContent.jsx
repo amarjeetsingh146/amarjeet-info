@@ -2,6 +2,7 @@
 import { compileMDX } from 'next-mdx-remote/rsc';
 import fs from 'fs';
 import path from 'path';
+import { notFound } from 'next/navigation';
 
 // Custom MDX components for styled output
 const components = {
@@ -39,13 +40,8 @@ const components = {
 export default async function StepContent({ folder, stepId }) {
   const filePath = path.join(process.cwd(), 'src', 'data', folder, `${stepId}.mdx`);
 
-  // Graceful fallback if file doesn't exist
   if (!fs.existsSync(filePath)) {
-    return (
-      <p className="text-[14px] text-slate-400 italic">
-        Content coming soon.
-      </p>
-    );
+    notFound();
   }
 
   const source = fs.readFileSync(filePath, 'utf8');

@@ -1,0 +1,30 @@
+Training changes model parameters using examples. The right method depends on what behavior needs to change, what data is available, and how much compute and risk the project can support.
+
+## From pretraining to a task
+
+Pretraining teaches broad patterns by predicting the next token across a large corpus. A pretrained model can then be adapted with supervised fine-tuning: examples pair an input with a desired response, and optimization makes those responses more likely.
+
+Parameter-efficient methods such as LoRA train a small set of additional parameters while keeping most base weights fixed. They can reduce training cost and make task-specific variants easier to manage, but they do not replace careful data selection or evaluation.
+
+## Preference alignment
+
+Preference data expresses which of two or more responses is preferred for a prompt. Approaches such as reinforcement learning from human feedback and direct preference optimization use those comparisons to shift model behavior. They optimize the preferences represented in the data; they do not guarantee truthfulness, safety, or fairness in every situation.
+
+## Build a training set deliberately
+
+1. Define the intended behavior and the cases where the model should refuse or ask for clarification.
+2. Remove duplicated, private, irrelevant, or low-quality examples.
+3. Keep a held-out evaluation set separate from training data.
+4. Compare the adapted model with the base model on both target tasks and regression cases.
+
+Data leakage makes scores look better without improving real performance. Track dataset versions and the source of each example so results can be reproduced.
+
+## Try it
+
+Write a small set of input and response examples for one narrow task. Create a separate set of edge cases before training. After adaptation, compare both sets and inspect failures rather than relying on one aggregate score.
+
+## Further reading
+
+- [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685)
+- [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155)
+- [Direct Preference Optimization](https://arxiv.org/abs/2305.18290)

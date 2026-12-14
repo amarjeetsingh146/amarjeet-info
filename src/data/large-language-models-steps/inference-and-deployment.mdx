@@ -1,0 +1,30 @@
+Inference is the work of turning a prompt into model output. Deployment adds the systems needed to serve requests reliably, control cost, and protect data.
+
+## Generation controls
+
+- **Greedy decoding** selects the most likely next token each time. It is predictable, but can become repetitive.
+- **Sampling** draws from a probability distribution. Temperature changes how concentrated that distribution is; top-p limits sampling to a high-probability subset.
+- **Maximum output tokens** and stop conditions bound generation time and response size.
+
+These controls change output behavior, but they cannot make a model's knowledge reliable. Evaluate settings on the task and examples that matter.
+
+## Serving efficiency
+
+The key-value (KV) cache stores attention values from earlier tokens so they do not need to be recomputed for every generated token. Batching combines requests to use accelerators more efficiently, while increasing the need to manage latency and memory across users.
+
+Quantization stores weights with fewer bits to reduce memory use and can improve serving throughput. The tradeoff is possible quality loss, which depends on the model, quantization method, hardware, and task. Measure before adopting it.
+
+## Production checks
+
+Track quality alongside latency, throughput, token usage, cost, and error rates. Set limits for request size and generation length. Keep secrets out of prompts and logs, restrict access to model endpoints, and define how sensitive inputs are retained or deleted.
+
+Use versioned prompts and models so a change can be compared against a fixed evaluation set. A gradual rollout makes it easier to catch regressions before they affect every user.
+
+## Try it
+
+Run the same prompt set with two decoding settings or model precisions. Compare task quality, response time, and token cost. Choose the configuration that meets the use case's requirements rather than optimizing a single metric.
+
+## Further reading
+
+- [A Comprehensive Study on Quantization](https://arxiv.org/abs/2411.02530)
+- [vLLM: Easy, Fast, and Cheap LLM Serving with PagedAttention](https://arxiv.org/abs/2309.06180)

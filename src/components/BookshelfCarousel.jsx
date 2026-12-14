@@ -12,7 +12,7 @@ function BookInfoCard({ book, onClose, priority = false }) {
   return (
     <motion.div
       key={book.id || book.title}
-      initial={{ opacity: 0, y: 16 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.4, ease: EASE }}
@@ -94,11 +94,6 @@ export default function BookshelfCarousel({ books = [] }) {
   const scrollLeftRef = useRef(null);
   const [isScrolling, setIsScrolling] = useState(false);
   const [booksInViewport, setBooksInViewport] = useState(0);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   const width = 41.5;
   const height = 220;
@@ -115,27 +110,32 @@ export default function BookshelfCarousel({ books = [] }) {
     );
   }, [bookIndex, books.length, booksInViewport, width]);
 
-  const boundedScroll = useCallback((scrollX) => {
-    setScroll(Math.max(minScroll, Math.min(maxScroll, scrollX)));
-  }, [maxScroll, minScroll]);
-
   const boundedRelativeScroll = useCallback(
     (incrementX) => {
-      setScroll((_scroll) =>
-        Math.max(minScroll, Math.min(maxScroll, _scroll + incrementX))
-      );
+      setScroll((_scroll) => {
+        const currentScroll = Math.max(minScroll, Math.min(maxScroll, _scroll));
+        return Math.max(minScroll, Math.min(maxScroll, currentScroll + incrementX));
+      });
     },
     [maxScroll, minScroll]
   );
 
-  useEffect(() => {
-    if (bookIndex === -1) {
-      // Don't auto-scroll to 0, just stay where they are or make sure they're within bounds
-      boundedRelativeScroll(0);
-    } else {
-      boundedScroll((bookIndex - (booksInViewport - 1) / 2) * (width + 4));
-    }
-  }, [bookIndex, boundedRelativeScroll, boundedScroll, booksInViewport, width]);
+  const visibleScroll = Math.max(minScroll, Math.min(maxScroll, scroll));
+
+  const selectBook = useCallback((nextBookIndex) => {
+    setBookIndex(nextBookIndex);
+
+    const nextMaxScroll = Math.max(
+      0,
+      (width + 4) * (books.length - booksInViewport) +
+        (nextBookIndex > -1 ? width * 4 : 0)
+    );
+    const nextScroll = nextBookIndex > -1
+      ? (nextBookIndex - (booksInViewport - 1) / 2) * (width + 4)
+      : scroll;
+
+    setScroll(Math.max(minScroll, Math.min(nextMaxScroll, nextScroll)));
+  }, [books.length, booksInViewport, minScroll, scroll, width]);
 
   useEffect(() => {
     const updateDimensions = () => {
@@ -145,17 +145,22 @@ export default function BookshelfCarousel({ books = [] }) {
         const availableWidth = w - 84;
         const numberOfBooks = availableWidth / (width + 4);
         setBooksInViewport(numberOfBooks);
-        // Force bounds re-evaluation based on new viewport
-        boundedRelativeScroll(0);
+        setScroll((currentScroll) => {
+          const nextMaxScroll = Math.max(
+            0,
+            (width + 4) * (books.length - numberOfBooks) +
+              (bookIndex > -1 ? width * 4 : 0)
+          );
+          const nextScroll = bookIndex > -1
+            ? (bookIndex - (numberOfBooks - 1) / 2) * (width + 4)
+            : currentScroll;
+
+          return Math.max(minScroll, Math.min(nextMaxScroll, nextScroll));
+        });
       }
     };
 
-    // Initial update
-    updateDimensions();
-
-    const resizeObserver = new ResizeObserver(() => {
-      updateDimensions();
-    });
+    const resizeObserver = new ResizeObserver(updateDimensions);
 
     if (viewportRef.current) {
       resizeObserver.observe(viewportRef.current);
@@ -164,7 +169,7 @@ export default function BookshelfCarousel({ books = [] }) {
     return () => {
       resizeObserver.disconnect();
     };
-  }, [boundedRelativeScroll, width]);
+  }, [bookIndex, books.length, minScroll, width]);
 
   useEffect(() => {
     const currentScrollRightRef = scrollRightRef.current;
@@ -302,12 +307,10 @@ export default function BookshelfCarousel({ books = [] }) {
             return (
               <button
                 key={book.id || book.title}
-                onClick={() => {
-                  setBookIndex(isOpen ? -1 : index);
-                }}
+                onClick={() => selectBook(isOpen ? -1 : index)}
                 className="flex flex-row items-center justify-start outline-none shrink-0"
                 style={{
-                  transform: `translateX(-${scroll}px)`,
+                  transform: `translateX(-${visibleScroll}px)`,
                   width: isOpen ? bookWidth : spineWidth,
                   perspective: "1000px",
                   WebkitPerspective: "1000px",
@@ -449,12 +452,12 @@ export default function BookshelfCarousel({ books = [] }) {
           <BookInfoCard
             key={openBook.id || openBook.title}
             book={openBook}
-            onClose={() => setBookIndex(-1)}
+            onClose={() => selectBook(-1)}
           />
         ) : (
           <motion.div
             key="all-books"
-            initial={{ opacity: 0, y: 16 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.4, ease: EASE }}

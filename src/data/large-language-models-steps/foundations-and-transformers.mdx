@@ -1,0 +1,27 @@
+Large language models are neural networks trained to continue sequences of tokens. Understanding how text becomes tokens and how a Transformer processes them makes later decisions about training, evaluation, and deployment easier to reason about.
+
+## The basic pieces
+
+- **Tokens** are the units a model reads and predicts. A token may be a word, part of a word, punctuation, or another symbol. Tokenization affects context length and cost.
+- **Embeddings** map token IDs to vectors. Positional information is added so the model can distinguish order.
+- **Self-attention** lets each position combine information from other positions. Queries, keys, and values determine which context is useful for the next representation.
+- **Transformer blocks** repeat attention and feed-forward layers, with residual connections and normalization. A decoder-only model uses a causal mask so each position can attend only to earlier tokens.
+
+## Pretraining and generation
+
+During causal pretraining, the model predicts the next token from the preceding context. The training objective is simple, but the data distribution determines much of what the model learns. At inference time, the model produces a probability distribution for the next token; a decoding strategy selects one token and appends it to the context.
+
+The context window is a limit on the tokens available in one request, not a guarantee that every detail will be used equally well. Long prompts also increase processing cost.
+
+## A useful mental model
+
+Treat a language model as a learned conditional distribution, not as a database with a reliable lookup operation. It can produce fluent text that is incorrect. Give it the relevant evidence, ask for outputs that can be checked, and evaluate the behavior on the task you actually care about.
+
+## Try it
+
+Take a short paragraph and inspect how a tokenizer splits names, numbers, and punctuation. Then compare two prompts that contain the same facts in a different order. Record whether the answer changes and what that says about the model's dependence on context.
+
+## Further reading
+
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
+- [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html)
