@@ -1,8 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // The dev server defaults to the `localhost` origin. The site is also
-  // audited and used through 127.0.0.1, which must be allowed for HMR.
-  allowedDevOrigins: ['127.0.0.1'],
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'm.media-amazon.com' },
