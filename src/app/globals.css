@@ -28,7 +28,7 @@
   .page-content {
     /* mobile: push below fixed 64px header, then add breathing room */
     /* desktop: no fixed header — start at same 90px as sidebar nav */
-    @apply max-md:mt-[64px] max-md:pt-[32px] md:mt-0 md:pt-[90px] md:ml-[440px] max-w-[768px] px-[24px] pb-[160px];
+    @apply max-md:mt-[64px] max-md:pt-[32px] md:mt-0 md:pt-[90px] md:ml-[340px] max-w-[768px] px-[24px] pb-[160px];
   }
 
   /* ─── Page-level headings ─── */
@@ -113,7 +113,7 @@
 
   /* ─── Writing Articles (prose) ─── */
   .article {
-    @apply max-md:mt-[64px] max-md:pt-[32px] md:mt-0 md:pt-[90px] md:ml-[440px] max-w-[768px] px-[24px] pb-[160px];
+    @apply max-md:mt-[64px] max-md:pt-[32px] md:mt-0 md:pt-[90px] md:ml-[340px] max-w-[768px] px-[24px] pb-[160px];
   }
 
   .article .back-btn {

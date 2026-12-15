@@ -52,8 +52,8 @@ export default function Navigation({ children }) {
       {/* Sidebar — matches Adam's layout: fixed left, positioned to the left of content */}
       <aside
         className={`fixed bg-[#f5f5ee] z-[999]
-          md:top-0 md:left-0 md:h-screen md:w-[440px]
-          md:pt-[90px] md:pb-[90px] md:pr-[34px] md:pl-[284px]
+          md:top-0 md:left-0 md:h-screen md:w-[340px]
+          md:pt-[90px] md:pb-[90px] md:pr-[34px] md:pl-[184px]
           max-md:top-[64px] max-md:left-auto max-md:right-4 max-md:h-auto
           max-md:w-[240px] max-md:rounded-xl max-md:shadow-2xl
           max-md:border max-md:border-gray-100
