@@ -84,9 +84,9 @@ const ChevronRight = () => (
 );
 
 // ─── Bookshelf ──────────────────────────────────────────────────────────────────
-export default function BookshelfCarousel({ books = [] }) {
+export default function BookshelfCarousel({ books = [], showDetails = true, onBookSelect }) {
   const [bookIndex, setBookIndex] = useState(-1);
-  const [scroll, setScroll] = useState(0); // initial scroll
+  const [scroll, setScroll] = useState(-200);
 
   const bookshelfRef = useRef(null);
   const viewportRef = useRef(null);
@@ -94,11 +94,6 @@ export default function BookshelfCarousel({ books = [] }) {
   const scrollLeftRef = useRef(null);
   const [isScrolling, setIsScrolling] = useState(false);
   const [booksInViewport, setBooksInViewport] = useState(0);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   const width = 41.5;
   const height = 220;
@@ -106,14 +101,17 @@ export default function BookshelfCarousel({ books = [] }) {
   const spineWidth = width;
   const coverWidth = width * 4;
   const bookWidth = width * 5;
+  const bookSlotWidth = width + 4;
 
   const minScroll = 0;
   const maxScroll = useMemo(() => {
-    return Math.max(0,
-      (width + 4) * (books.length - booksInViewport) +
-      (bookIndex > -1 ? width * 4 : 0)
+    return Math.max(
+      0,
+      bookSlotWidth * (books.length - booksInViewport) +
+        (bookIndex > -1 ? width * 4 : 0) -
+        (books.length > 0 ? 4 : 0)
     );
-  }, [bookIndex, books.length, booksInViewport, width]);
+  }, [bookIndex, bookSlotWidth, books.length, booksInViewport, width]);
 
   const boundedScroll = useCallback((scrollX) => {
     setScroll(Math.max(minScroll, Math.min(maxScroll, scrollX)));
@@ -133,17 +131,15 @@ export default function BookshelfCarousel({ books = [] }) {
       // Don't auto-scroll to 0, just stay where they are or make sure they're within bounds
       boundedRelativeScroll(0);
     } else {
-      boundedScroll((bookIndex - (booksInViewport - 1) / 2) * (width + 4));
+      boundedScroll((bookIndex - (booksInViewport - 4.5) / 2) * bookSlotWidth);
     }
-  }, [bookIndex, boundedRelativeScroll, boundedScroll, booksInViewport, width]);
+  }, [bookIndex, bookSlotWidth, boundedRelativeScroll, boundedScroll, booksInViewport]);
 
   useEffect(() => {
     const updateDimensions = () => {
       if (viewportRef.current) {
         const w = viewportRef.current.getBoundingClientRect().width;
-        // Subtract the 84px taken by the permanent left (42px) and right (42px) buttons
-        const availableWidth = w - 84;
-        const numberOfBooks = availableWidth / (width + 4);
+        const numberOfBooks = w / bookSlotWidth;
         setBooksInViewport(numberOfBooks);
         // Force bounds re-evaluation based on new viewport
         boundedRelativeScroll(0);
@@ -164,7 +160,7 @@ export default function BookshelfCarousel({ books = [] }) {
     return () => {
       resizeObserver.disconnect();
     };
-  }, [boundedRelativeScroll, width]);
+  }, [bookSlotWidth, boundedRelativeScroll]);
 
   useEffect(() => {
     const currentScrollRightRef = scrollRightRef.current;
@@ -226,7 +222,7 @@ export default function BookshelfCarousel({ books = [] }) {
   const openBook = bookIndex > -1 ? books[bookIndex] : null;
 
   return (
-    <section aria-label="Bookshelf" className="w-full focus-visible:outline-none mb-12">
+    <section aria-label="Bookshelf" className="bookshelf-carousel w-full focus-visible:outline-none">
       {/* SVG Filters for paper texture */}
       <svg style={{ position: "absolute", inset: 0, visibility: "hidden" }}>
         <defs>
@@ -252,48 +248,21 @@ export default function BookshelfCarousel({ books = [] }) {
       <div className="relative w-full" ref={bookshelfRef}>
         {/* Left Scroll Button */}
         <div
-          className="absolute z-20 transition-opacity duration-200"
-          style={{ left: 0, top: 32 }}
+          className="bookshelf-arrow-wrap bookshelf-arrow-left absolute z-20"
+          style={{ top: 0, display: scroll > minScroll ? 'block' : 'none' }}
         >
           <button
             ref={scrollLeftRef}
-            className="flex items-center justify-center shrink-0 origin-right outline-none cursor-pointer hover:brightness-110 transition-all"
-            style={{
-              width: spineWidth,
-              height: height,
-              backgroundColor: '#1E293B',
-              color: '#F8FAFC',
-              filter: "brightness(0.8) contrast(2)",
-              transformStyle: "preserve-3d",
-              boxShadow: "4px 0 15px rgba(0,0,0,0.4)"
-            }}
+            className="bookshelf-arrow"
             aria-label="Scroll left"
           >
-            <span
-              className="pointer-events-none absolute top-0 left-0 z-[10] opacity-40"
-              style={{
-                height: height,
-                width: spineWidth,
-                filter: "url(#paper)",
-              }}
-            />
-            <h2
-              className="text-sm font-bold font-sans select-none relative z-[20] text-white"
-              style={{
-                writingMode: "horizontal-tb",
-                transform: "none",
-                textShadow: '0 1px 2px rgba(0,0,0,0.3)',
-                color: "#FFFFFF"
-              }}
-            >
-              &lt;
-            </h2>
+            <ChevronLeft />
           </button>
         </div>
 
         {/* Viewport */}
         <div
-          className="flex items-center gap-2 overflow-x-hidden cursor-grab py-8 px-[42px] select-none"
+          className="flex items-center gap-1 overflow-x-hidden cursor-grab select-none"
           ref={viewportRef}
         >
           {books.map((book, index) => {
@@ -303,7 +272,13 @@ export default function BookshelfCarousel({ books = [] }) {
               <button
                 key={book.id || book.title}
                 onClick={() => {
-                  setBookIndex(isOpen ? -1 : index);
+                  if (isOpen) {
+                    setBookIndex(-1);
+                    onBookSelect?.(null);
+                  } else {
+                    setBookIndex(index);
+                    onBookSelect?.(book);
+                  }
                 }}
                 className="flex flex-row items-center justify-start outline-none shrink-0"
                 style={{
@@ -341,7 +316,8 @@ export default function BookshelfCarousel({ books = [] }) {
                     }}
                   />
                   <h2
-                    className="text-xs font-sans select-none overflow-hidden text-ellipsis whitespace-nowrap relative z-[20]"
+                    title={book.title}
+                    className="text-xs font-sans select-none relative z-[20]"
                     style={{
                       writingMode: "vertical-rl",
                       maxHeight: `${height - 24}px`,
@@ -405,46 +381,20 @@ export default function BookshelfCarousel({ books = [] }) {
 
         {/* Right Scroll Button */}
         <div
-          className="absolute z-20 transition-opacity duration-200"
-          style={{ right: 0, top: 32 }}
+          className="bookshelf-arrow-wrap bookshelf-arrow-right absolute z-20"
+          style={{ top: 0, display: scroll < maxScroll ? 'block' : 'none' }}
         >
           <button
             ref={scrollRightRef}
-            className="flex items-center justify-center shrink-0 origin-left outline-none cursor-pointer hover:brightness-110 transition-all"
-            style={{
-              width: spineWidth,
-              height: height,
-              backgroundColor: '#1E293B',
-              color: '#F8FAFC',
-              filter: "brightness(0.8) contrast(2)",
-              transformStyle: "preserve-3d",
-              boxShadow: "-4px 0 15px rgba(0,0,0,0.4)"
-            }}
+            className="bookshelf-arrow"
             aria-label="Scroll right"
           >
-            <span
-              className="pointer-events-none absolute top-0 left-0 z-[10] opacity-40"
-              style={{
-                height: height,
-                width: spineWidth,
-                filter: "url(#paper)",
-              }}
-            />
-            <h2
-              className="text-sm font-bold font-sans select-none relative z-[20] text-white"
-              style={{
-                writingMode: "horizontal-tb",
-                textShadow: '0 1px 2px rgba(0,0,0,0.3)',
-                color: "#FFFFFF"
-              }}
-            >
-              &gt;
-            </h2>
+            <ChevronRight />
           </button>
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
+      {showDetails && <AnimatePresence mode="wait">
         {openBook ? (
           <BookInfoCard
             key={openBook.id || openBook.title}
@@ -465,7 +415,7 @@ export default function BookshelfCarousel({ books = [] }) {
             ))}
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>}
     </section>
   );
 }

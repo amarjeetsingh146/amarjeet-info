@@ -31,7 +31,7 @@ export default function Home() {
       />
       <h1>Amarjeet Singh</h1>
 
-      <h4>Some things about me:</h4>
+      <p><strong>Some things about me:</strong></p>
       <ul>
         <li>
           I'm currently pursuing a{' '}
@@ -67,7 +67,7 @@ export default function Home() {
         </li>
       </ul>
 
-      <h4>Some things I'm interested in:</h4>
+      <p><strong>Some things I'm interested in:</strong></p>
       <ul>
         <li>
           Artificial Intelligence &amp; Machine Learning especially applied ML, data analysis, system optimization, and
