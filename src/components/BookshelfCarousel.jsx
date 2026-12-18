@@ -97,11 +97,12 @@ export default function BookshelfCarousel({ books = [], showDetails = true, onBo
 
   const width = 41.5;
   const height = 220;
+  const bookGap = 8;
 
   const spineWidth = width;
   const coverWidth = width * 4;
   const bookWidth = width * 5;
-  const bookSlotWidth = width + 4;
+  const bookSlotWidth = width + bookGap;
 
   const minScroll = 0;
   const maxScroll = useMemo(() => {
@@ -109,9 +110,9 @@ export default function BookshelfCarousel({ books = [], showDetails = true, onBo
       0,
       bookSlotWidth * (books.length - booksInViewport) +
         (bookIndex > -1 ? width * 4 : 0) -
-        (books.length > 0 ? 4 : 0)
+        (books.length > 0 ? bookGap : 0)
     );
-  }, [bookIndex, bookSlotWidth, books.length, booksInViewport, width]);
+  }, [bookGap, bookIndex, bookSlotWidth, books.length, booksInViewport, width]);
 
   const boundedScroll = useCallback((scrollX) => {
     setScroll(Math.max(minScroll, Math.min(maxScroll, scrollX)));
@@ -262,7 +263,7 @@ export default function BookshelfCarousel({ books = [], showDetails = true, onBo
 
         {/* Viewport */}
         <div
-          className="flex items-center gap-1 overflow-x-hidden cursor-grab select-none"
+          className="flex items-center gap-2 overflow-x-hidden cursor-grab select-none"
           ref={viewportRef}
         >
           {books.map((book, index) => {

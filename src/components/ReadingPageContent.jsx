@@ -6,9 +6,16 @@ import BookshelfCarousel from '@/components/BookshelfCarousel';
 import Image from 'next/image';
 import Link from 'next/link';
 
-const sortedBooks = [...books].sort(
-  (a, b) => Number.parseFloat(b.rating) - Number.parseFloat(a.rating)
-);
+const sortedBooks = [...books].sort((a, b) => {
+  const dateA = Date.parse(a.readDate || '');
+  const dateB = Date.parse(b.readDate || '');
+  const hasDateA = Number.isFinite(dateA);
+  const hasDateB = Number.isFinite(dateB);
+
+  if (!hasDateA) return hasDateB ? 1 : 0;
+  if (!hasDateB) return -1;
+  return dateB - dateA;
+});
 
 export default function ReadingPageContent() {
   const [selectedBook, setSelectedBook] = useState(null);
@@ -45,14 +52,16 @@ export default function ReadingPageContent() {
                   <h2>{book.title}</h2>
                 </Link>
                 <p className="reading-book-author">{book.author}</p>
-                {book.readDate && book.rating && (
+                {(book.readDate || book.rating) && (
                   <p className="reading-book-meta">
-                    Read: {book.readDate} • Rating: {book.rating}
+                    {book.readDate && `Read: ${book.readDate}`}
+                    {book.readDate && book.rating && ' • '}
+                    {book.rating && `Rating: ${book.rating}`}
                   </p>
                 )}
                 <p className="reading-book-summary">{book.summary}</p>
                 <Link href={book.link} className="reading-book-thoughts">
-                  Read my thoughts
+                  {book.linkLabel || 'Read my thoughts'}
                 </Link>
               </div>
             </div>
